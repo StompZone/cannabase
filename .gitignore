@@ -1,0 +1,52 @@
+# Byte-compiled Python files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.env/
+.venv/
+env/
+venv/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+*.whl
+
+# Test and coverage files
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Logs
+pip-log.txt
+pip-delete-this-directory.txt
+*.log
+
+# Jupyter Notebook files
+.ipynb_checkpoints/
+
+# Django/Flask
+local_settings.py
+instance/
+.webassets-cache/
+
+# Database/Instance data
+*.db
+*.sqlite
+*.sqlite3
+*.json
