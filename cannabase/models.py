@@ -7,11 +7,12 @@ from typing import Optional
 
 
 def utcnow() -> dt.datetime:
-    """Return a naive UTC datetime.
+    """Return a timezone-aware UTC datetime.
 
-    Stored as ISO-8601 text in SQLite.
+    Values are stored as ISO-8601 text in SQLite and keep their UTC
+    timezone information. All internal timestamps are in UTC.
     """
-    return dt.datetime.utcnow()
+    return dt.datetime.now(dt.UTC)
 
 
 class PlantStatus(str, Enum):
@@ -144,7 +145,7 @@ class Plant:
         For vegetative plants this is days since veg_started_at or
         planted_at. For flowering plants it is based on flower_started_at.
         For harvested plants it is days from flower_started_at until
-        harvested_at, if both dates are present.
+        harvested_at, when both dates are present.
         """
         today = dt.date.today()
 
@@ -183,7 +184,7 @@ class Plant:
     ) -> "Plant":
         """Return a shallow copy of the plant with the given fields updated.
 
-        The updated_at field is automatically refreshed.
+        The updated_at field is automatically refreshed using UTC.
         """
         fields = self.__dict__.copy()
         fields.update(updates)

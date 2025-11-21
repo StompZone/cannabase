@@ -23,7 +23,10 @@ def _parse_date(value: Optional[str]) -> Optional[dt.date]:
 
 
 def _parse_datetime(value: str) -> dt.datetime:
-    """Parse an ISO datetime string into a datetime."""
+    """Parse an ISO datetime string into a timezone-aware datetime.
+
+    The stored values are assumed to be in UTC.
+    """
     return dt.datetime.fromisoformat(value)
 
 
@@ -33,8 +36,11 @@ def _date_or_none(value: Optional[dt.date]) -> Optional[str]:
 
 
 def _datetime_text(value: dt.datetime) -> str:
-    """Convert a datetime to an ISO-8601 string."""
-    return value.isoformat(timespec="seconds")
+    """Convert a datetime to a UTC ISO-8601 string.
+
+    The value is normalized to UTC before serialization.
+    """
+    return value.astimezone(dt.UTC).isoformat(timespec="seconds")
 
 
 class SQLiteStrainRepository(StrainRepository):
@@ -74,12 +80,8 @@ class SQLiteStrainRepository(StrainRepository):
                 strain.name,
                 strain.breeder,
                 strain.genetics,
-                strain.flowertime_days_min
-                if hasattr(strain, "flowertime_days_min")
-                else strain.flower_time_days_min,
-                strain.flowertime_days_max
-                if hasattr(strain, "flowertime_days_max")
-                else strain.flower_time_days_max,
+                strain.flower_time_days_min,
+                strain.flower_time_days_max,
                 strain.strain_type.value,
                 strain.notes,
                 _datetime_text(now),

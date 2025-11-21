@@ -15,7 +15,8 @@ from .repositories import PlantRepository, StrainRepository
 class LabelGenerator:
     """Generate human-facing plant labels per strain.
 
-    The default implementation uses an incrementing sequence per strain
+    The default implementation uses an incrementing sequence per strain:
+    "Blue Dream #1", "Blue Dream #2", and so on.
     """
 
     def __init__(self, plant_repo: PlantRepository) -> None:
@@ -30,7 +31,9 @@ class LabelGenerator:
 class PlantService:
     """High-level plant management operations.
 
-    This service acts as the main entry point for user interfaces
+    This service acts as the main entry point for user interfaces such
+    as Discord bots, CLIs or web APIs. It hides repository details and
+    enforces business rules for plant creation and updates.
     """
 
     def __init__(
@@ -43,10 +46,10 @@ class PlantService:
         self._plant_repo = plant_repo
         self._labels = label_generator or LabelGenerator(plant_repo)
 
-    # ---- Strain helpers ----
+    # ---- Strain helpers -------------------------------------------------
 
     def get_or_create_strain(self, name: str) -> Strain:
-        """Return an existing strain by name, or create it if missing."""
+        """Return an existing strain by name or create it if missing."""
         existing = self._strain_repo.get_by_name(name)
         if existing is not None:
             return existing
@@ -57,7 +60,7 @@ class PlantService:
         )
         return self._strain_repo.add(strain)
 
-    # ---- Plant operations ----
+    # ---- Plant operations -----------------------------------------------
 
     def add_plant(
         self,
@@ -148,12 +151,16 @@ class PlantService:
         return self._plant_repo.update(updated)
 
     def add_note(self, plant_id: int, text: str) -> Optional[Plant]:
-        """Append a timestamped note to a plant's notes field."""
+        """Append a timestamped note to a plant's notes field.
+
+        Timestamps are stored in UTC with a compact human-readable
+        format, for example "2025-11-21 20:45 UTC".
+        """
         plant = self._plant_repo.get_by_id(plant_id)
         if plant is None:
             return None
 
-        timestamp = dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M")
+        timestamp = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M UTC")
         prefix = f"[{timestamp}] "
         new_notes = plant.notes + "\n" + prefix + text if plant.notes else prefix + text
 
